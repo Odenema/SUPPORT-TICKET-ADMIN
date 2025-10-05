@@ -1,14 +1,11 @@
-const colors = require("colors");
-const express = require("express");
-const res = require("express/lib/response");
-const dotenv = require("dotenv").config();
-const { errorHandler } = require("./middleware/errorMiddleware");
-const connectDB = require("./config/db");
-const path = require("path");
-
+const express = require('express');
+const dotenv = require('dotenv').config();
+const colors = require('colors');
+const path = require('path');
+const { errorHandler } = require('./middleware/errorMiddleware');
+const connectDB = require('./config/db');
 const PORT = process.env.PORT || 5000;
 
-// Connect to database
 connectDB();
 
 const app = express();
@@ -16,23 +13,20 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
-// Routes
-app.use("/api/users", require("./routes/userRoutes"));
-app.use("/api/tickets", require("./routes/ticketRoutes"));
+app.use('/api/users', require('./routes/userRoutes'));
+app.use('/api/tickets', require('./routes/ticketRoutes'));
 
-// Serve Frontend
-if (process.env.NODE_ENV === "production") {
-  // Set build folder as static
-  app.use(express.static(path.join(__dirname, "../frontend/build")));
+// Serve frontend (for Heroku/production)
+if (process.env.NODE_ENV === 'production') {
+  const __dirnamePath = path.resolve();
+  app.use(express.static(path.join(__dirnamePath, '/frontend/build')));
 
-
-  app.get("/*", (req, res) =>
-    res.sendFile(path.join(__dirname, "../frontend/build/index.html"))
+  // ✅ FIXED: compatible catch-all route
+  app.use((req, res) =>
+    res.sendFile(path.join(__dirnamePath, '/frontend/build/index.html'))
   );
 } else {
-  app.get("/", (req, res) => {
-    res.status(200).json({ message: "Welcome to Support Desk API" });
-  });
+  app.get('/', (req, res) => res.send('API is running...'));
 }
 
 app.use(errorHandler);
