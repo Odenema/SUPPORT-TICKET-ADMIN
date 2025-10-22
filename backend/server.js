@@ -13,22 +13,25 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// ====== ROUTES ======
 app.use('/api/users', require('./routes/userRoutes'));
 app.use('/api/tickets', require('./routes/ticketRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes')); // ✅ Added Admin Route
 
-// Serve frontend (for Heroku/production)
+// ====== FRONTEND SERVING ======
 if (process.env.NODE_ENV === 'production') {
   const __dirnamePath = path.resolve();
   app.use(express.static(path.join(__dirnamePath, '/frontend/build')));
 
-  // ✅ FIXED: compatible catch-all route
-  app.use((req, res) =>
+  // ✅ Catch-all route for React
+  app.get('*', (req, res) =>
     res.sendFile(path.join(__dirnamePath, '/frontend/build/index.html'))
   );
 } else {
   app.get('/', (req, res) => res.send('API is running...'));
 }
 
+// ====== ERROR HANDLER ======
 app.use(errorHandler);
 
-app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
+app.listen(PORT, () => console.log(`✅ Server started on port ${PORT}`));

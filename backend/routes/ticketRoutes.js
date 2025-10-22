@@ -1,14 +1,25 @@
-const express = require('express')
-const router = express.Router()
-const {getTickets, createTicket,  getTicket,  deleteTicket, updateTicket} = require('../controllers/ticketController')
+const express = require("express");
+const router = express.Router();
+const {
+  getTickets,
+  getTicket,
+  createTicket,
+  deleteTicket,
+  updateTicket,
+  likeTicket,
+  unlikeTicket,
+} = require("../controllers/ticketController");
 
+const { protect } = require("../middleware/authMiddleware");
 
-// Re-route into noteRouter
-const noteRouter = require('./noteRoutes')
-router.use('/:ticketId/notes', noteRouter)
+router.route("/").get(protect, getTickets).post(protect, createTicket);
+router
+  .route("/:id")
+  .get(protect, getTicket)
+  .delete(protect, deleteTicket)
+  .put(protect, updateTicket);
 
-const {protect} = require('../middleware/authMiddleware')
-router.route('/').get(protect, getTickets).post(protect, createTicket)
-router.route('/:id').get(protect, getTicket).delete(protect, deleteTicket).put(protect, updateTicket)
+router.post("/:id/like", protect, likeTicket);   
+router.post("/:id/unlike", protect, unlikeTicket); 
 
-module.exports = router
+module.exports = router;
